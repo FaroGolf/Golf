@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Golf MP">
+<meta name="theme-color" content="#0E3324">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Golf Marco Polo</title>
+<style>
+:root{
+  --ink:#15231D; --muted:#5B6B63; --paper:#F3F6F1; --card:#fff; --rule:#DCE4D8;
+  --deep:#0E3324; --fairway:#1F5A3D; --turf:#3E8455; --green:#DCEBD5;
+  --flag:#B5172F; --sand:#E6C95E;
+  --num:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;
+  --sans:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:17px/1.4 var(--sans);-webkit-text-size-adjust:100%;overscroll-behavior:none}
+button,input,select{font:inherit;color:inherit}
+button{touch-action:manipulation;-webkit-user-select:none;user-select:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+.view{display:none;min-height:100dvh;flex-direction:column}
+.view.on{display:flex}
+@media (prefers-reduced-motion:no-preference){.view.on{animation:in .18s ease-out}}
+@keyframes in{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Barra superiore */
+.bar{background:var(--deep);color:#EAF3E6;padding:calc(var(--st) + 10px) 18px 12px;display:flex;align-items:center;gap:10px;min-height:56px}
+.bar h1{font-size:17px;font-weight:600;margin:0;flex:1;text-align:center}
+.bar .side{min-width:72px}
+.bar .side:last-child{text-align:right}
+.link{background:none;border:0;color:#CFE3D3;padding:6px 0;font-size:16px}
+.content{flex:1;padding:18px 16px calc(var(--sb) + 24px)}
+
+/* Home */
+.hero{background:var(--deep);color:#EAF3E6;padding:calc(var(--st) + 18px) 20px 22px}
+.hero .club{font-size:14px;color:#A9C7B3;margin:0}
+.hero h1{font-size:30px;line-height:1.1;margin:2px 0 18px;font-weight:700;letter-spacing:-.01em}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat b{display:block;font-family:var(--num);font-size:30px;line-height:1.1;color:#fff;font-weight:700}
+.stat span{font-size:13px;color:#A9C7B3}
+.spark{margin-top:14px}
+.spark svg{display:block;width:100%;height:46px}
+.big{display:block;width:100%;border:0;border-radius:14px;padding:17px;font-size:19px;font-weight:700;background:var(--flag);color:#fff;margin:0 0 14px}
+.big:active{background:#951227}
+.big small{display:block;font-size:14px;font-weight:400;opacity:.9;margin-top:2px}
+.sec{background:var(--fairway);color:#fff}
+.sec:active{background:#174730}
+.ghost{background:var(--card);color:var(--ink);border:1px solid var(--rule)}
+.ghost:active{background:var(--green)}
+.notice{background:#FFF7D9;border:1px solid #EAD891;border-radius:14px;padding:14px 16px;margin:0 0 14px;display:flex;gap:12px;align-items:center}
+.notice p{margin:0;flex:1;font-size:15px}
+.notice button{border:0;background:var(--fairway);color:#fff;border-radius:10px;padding:9px 12px;font-size:15px;font-weight:600;white-space:nowrap}
+h2{font-size:20px;margin:22px 4px 8px}
+.list{background:var(--card);border:1px solid var(--rule);border-radius:14px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:13px 16px;border-top:1px solid var(--rule)}
+.row:first-child{border-top:0}
+.row:active{background:#F1F6EE}
+.row .t{flex:1}
+.row .t small{display:block;color:var(--muted);font-size:14px}
+.row .n{font-family:var(--num);font-size:24px;font-weight:700;min-width:36px;text-align:right}
+.row .v{font-family:var(--num);font-size:15px;color:var(--muted);min-width:34px;text-align:right}
+.row .chev{color:#A5B2AA;font-size:20px}
+.best-tag{display:inline-block;background:var(--flag);color:#fff;border-radius:5px;font-size:12px;padding:0 6px;margin-left:6px;vertical-align:2px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.tools button{border:1px solid var(--rule);background:var(--card);border-radius:12px;padding:13px 10px;font-size:15px}
+.tools button:active{background:var(--green)}
+.tools .wide{grid-column:1/-1}
+.foot{font-size:13px;color:var(--muted);margin:18px 4px 0}
+
+/* Gioco */
+#v-play{background:var(--paper)}
+.holehead{background:var(--deep);color:#EAF3E6;padding:calc(var(--st) + 8px) 16px 16px}
+.toprow{display:flex;align-items:center;gap:8px;font-size:15px}
+.toprow .link{font-size:16px}
+.toprow .meta{flex:1;display:flex;justify-content:flex-end;gap:6px;align-items:center}
+.toprow input,.toprow select{background:#18452F;border:1px solid #2F684A;color:#fff;border-radius:8px;padding:5px 6px;font-size:15px}
+.toprow input[type=date]{min-width:0;max-width:150px}
+.holeno{display:flex;align-items:flex-end;justify-content:space-between;margin-top:10px}
+.holeno .num{font-family:var(--num);font-size:96px;line-height:.9;font-weight:800;letter-spacing:-.03em}
+.holeno .num small{font-family:var(--sans);font-size:15px;font-weight:500;color:#A9C7B3;letter-spacing:0;display:block;margin-bottom:6px}
+.holeno .info{text-align:right;padding-bottom:4px}
+.holeno .info b{display:block;font-family:var(--num);font-size:30px;line-height:1.1}
+.holeno .info span{color:#A9C7B3;font-size:15px}
+.playbody{flex:1;display:flex;flex-direction:column;padding:16px 16px calc(var(--sb) + 14px)}
+.stepper{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:4px}
+.stepper button{width:78px;height:78px;border-radius:50%;border:2px solid var(--fairway);background:var(--card);font-size:40px;line-height:1;color:var(--fairway);font-weight:300}
+.stepper button:active{background:var(--green)}
+.score{font-family:var(--num);font-size:92px;font-weight:800;min-width:120px;text-align:center;line-height:1}
+.score.empty{color:#B8C4BC}
+.lbl{text-align:center;font-size:17px;min-height:26px;margin:4px 0 12px;font-weight:600}
+.lbl.muted{color:var(--muted);font-weight:400;font-size:15px}
+.l-b{color:var(--turf)} .l-p{color:var(--fairway)} .l-bo{color:#8C6D10} .l-db{color:#B85F12} .l-tb{color:var(--flag)}
+.quick{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.quick button{height:52px;border-radius:12px;border:1px solid var(--rule);background:var(--card);font-family:var(--num);font-size:22px;font-weight:700}
+.quick button.par{border-color:var(--fairway);border-width:2px}
+.quick button[aria-pressed=true]{background:var(--fairway);color:#fff;border-color:var(--fairway)}
+.dots{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:20px 0 6px}
+.dots button{border:0;background:none;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:8px}
+.dots .h{font-size:12px;color:var(--muted)}
+.dots .sv{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-family:var(--num);font-weight:700;font-size:15px;background:var(--card);border:1px solid var(--rule)}
+.dots .sv.e{color:#B8C4BC}
+.dots button.cur{background:var(--green)}
+.dots button.cur .sv{border:2px solid var(--deep)}
+.running{text-align:center;color:var(--muted);font-size:15px;margin-bottom:14px}
+.running b{color:var(--ink);font-family:var(--num)}
+.nav{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:auto}
+.nav button{border-radius:14px;padding:16px 8px;font-size:18px;font-weight:600;border:1px solid var(--rule);background:var(--card)}
+.nav button.go{background:var(--fairway);color:#fff;border-color:var(--fairway)}
+.nav button.go.fin{background:var(--flag);border-color:var(--flag)}
+.nav button:disabled{opacity:.4}
+
+/* Scorecard */
+.sc{display:grid;grid-template-columns:repeat(9,1fr);background:var(--card);border:1px solid var(--rule);border-radius:14px;overflow:hidden;text-align:center}
+.sc div{padding:6px 0;font-family:var(--num)}
+.sc .hh{background:var(--deep);color:#fff;font-weight:700;font-size:17px}
+.sc .pp{background:var(--green);color:var(--fairway);font-size:13px}
+.sc .ss{padding:8px 0}
+.mk{display:inline-grid;place-items:center;width:28px;height:28px;font-weight:700;font-size:16px}
+.mk.b{border:1.5px solid var(--turf);border-radius:50%;color:var(--fairway)}
+.mk.e{border:1.5px solid var(--turf);border-radius:50%;outline:1.5px solid var(--turf);outline-offset:2px}
+.mk.bo{border:1.5px solid #7A867F}
+.mk.db{border:1.5px solid var(--ink);outline:1.5px solid var(--ink);outline-offset:2px}
+.mk.tb{background:var(--flag);color:#fff;border-radius:3px}
+.mk.x{color:#B8C4BC}
+.total{display:flex;align-items:baseline;justify-content:center;gap:12px;margin:22px 0 4px}
+.total b{font-family:var(--num);font-size:72px;line-height:1;font-weight:800}
+.total span{font-size:20px;color:var(--muted);font-family:var(--num)}
+.verdict{text-align:center;font-size:17px;margin:0 0 6px;font-weight:600}
+.cmp{background:var(--card);border:1px solid var(--rule);border-radius:14px;margin:18px 0;padding:4px 16px}
+.cmp p{margin:0;padding:11px 0;border-top:1px solid var(--rule);display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.cmp p:first-child{border-top:0}
+.cmp p b{font-family:var(--num)}
+.good{color:var(--turf)} .bad{color:var(--flag)}
+.warn{background:#FFF7D9;border:1px solid #EAD891;border-radius:12px;padding:12px 14px;font-size:15px;margin:14px 0 0}
+
+/* Campo */
+.hrow{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--rule)}
+.hrow:first-child{border-top:0}
+.hrow .hn{font-family:var(--num);font-size:24px;font-weight:800;color:var(--deep);width:30px}
+.hrow label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.hrow input{width:64px;border:1px solid var(--rule);border-radius:8px;padding:6px;font-family:var(--num);font-size:17px;text-align:center}
+.mini{display:flex;align-items:center;gap:4px;margin-left:auto}
+.mini button{width:36px;height:36px;border-radius:50%;border:1px solid var(--rule);background:#fff;font-size:20px;line-height:1}
+.mini b{font-family:var(--num);font-size:20px;width:26px;text-align:center}
+.parsum{padding:12px 16px;border-top:1px solid var(--rule);font-weight:600;display:flex;justify-content:space-between}
+
+.toast{position:fixed;left:16px;right:16px;bottom:calc(var(--sb) + 18px);background:var(--deep);color:#fff;padding:13px 16px;border-radius:12px;font-size:15px;opacity:0;transform:translateY(14px);transition:.25s;pointer-events:none;z-index:9;text-align:center}
+.toast.on{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<section class="view" id="v-home">
+  <header class="hero">
+    <p class="club">Golf Club Marco Polo, Vittorio Veneto</p>
+    <h1>Pitch &amp; putt 9 buche</h1>
+    <div class="stats">
+      <div class="stat"><b id="sLast">–</b><span>ultimo giro</span></div>
+      <div class="stat"><b id="sBest">–</b><span>miglior giro</span></div>
+      <div class="stat"><b id="sAvg">–</b><span id="sAvgL">media</span></div>
+    </div>
+    <div class="spark" id="spark"></div>
+  </header>
+  <div class="content">
+    <button class="big" id="bStart"></button>
+    <div class="notice" id="pending" hidden><p id="pendingT"></p><button id="bExport2">Salva su Excel</button></div>
+    <h2>Giri</h2>
+    <div class="list" id="rounds"></div>
+    <div class="tools">
+      <button id="bExport">Salva su Excel</button>
+      <button id="bImport">Carica da Excel</button>
+      <button class="wide" id="bCourse">Par e distanze delle buche</button>
+    </div>
+    <p class="foot">I giri restano salvati sul telefono. Con "Salva su Excel" ottieni il file "Marco Polo golf 9 buche_punteggi.xlsx" aggiornato, da salvare in File o OneDrive al posto di quello vecchio.</p>
+    <input type="file" id="fileIn" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+  </div>
+</section>
+
+<!-- GIOCO -->
+<section class="view" id="v-play">
+  <header class="holehead">
+    <div class="toprow">
+      <button class="link" id="pExit">Chiudi</button>
+      <div class="meta">
+        <input type="date" id="pDate" aria-label="Data del giro">
+        <select id="pGiro" aria-label="Numero del giro"></select>
+      </div>
+    </div>
+    <div class="holeno">
+      <div class="num"><small>Buca</small><span id="pHole">1</span></div>
+      <div class="info"><b id="pDist">83 m</b><span id="pPar">par 4</span></div>
+    </div>
+  </header>
+  <div class="playbody" id="playBody">
+    <div class="stepper">
+      <button id="pMinus" aria-label="Un colpo in meno">−</button>
+      <div class="score" id="pScore" aria-live="polite">–</div>
+      <button id="pPlus" aria-label="Un colpo in più">+</button>
+    </div>
+    <div class="lbl" id="pLbl"></div>
+    <div class="quick" id="pQuick"></div>
+    <div class="dots" id="pDots"></div>
+    <div class="running" id="pRun"></div>
+    <div class="nav">
+      <button id="pPrev">Indietro</button>
+      <button class="go" id="pNext">Avanti</button>
+    </div>
+  </div>
+</section>
+
+<!-- RIEPILOGO -->
+<section class="view" id="v-review">
+  <header class="bar"><div class="side"><button class="link" id="rBack">Correggi</button></div><h1 id="rTitle">Riepilogo</h1><div class="side"></div></header>
+  <div class="content">
+    <div class="sc" id="rCard"></div>
+    <div class="total"><b id="rTot"></b><span id="rVs"></span></div>
+    <p class="verdict" id="rVerdict"></p>
+    <div class="warn" id="rWarn" hidden></div>
+    <div class="cmp" id="rCmp"></div>
+    <button class="big" id="rSave">Salva giro</button>
+  </div>
+</section>
+
+<!-- DETTAGLIO -->
+<section class="view" id="v-detail">
+  <header class="bar"><div class="side"><button class="link" id="dBack">Giri</button></div><h1 id="dTitle"></h1><div class="side"></div></header>
+  <div class="content">
+    <div class="sc" id="dCard"></div>
+    <div class="total"><b id="dTot"></b><span id="dVs"></span></div>
+    <div class="cmp" id="dCmp"></div>
+    <button class="big sec" id="dEdit">Modifica il giro</button>
+    <button class="big ghost" id="dDel">Elimina il giro</button>
+  </div>
+</section>
+
+<!-- CAMPO -->
+<section class="view" id="v-course">
+  <header class="bar"><div class="side"><button class="link" id="cBack">Fine</button></div><h1>Par e distanze</h1><div class="side"></div></header>
+  <div class="content">
+    <div class="list" id="cList"></div>
+    <p class="foot">Distanze lette dalla mappa del percorso del circolo (golfclubmarcopolo.it). Il circolo indica par 30 in totale; il par di ogni buca è stimato (par 4 alle buche 1, 2 e 7): correggilo se la scorecard ufficiale dice diversamente.</p>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/*XLSX-START*/
+const XLSX_LITE = (() => {
+  const td = new TextDecoder();
+  const ent = s => s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'")
+    .replace(/&#x([0-9a-f]+);/gi,(_,h)=>String.fromCodePoint(parseInt(h,16))).replace(/&#(\d+);/g,(_,d)=>String.fromCodePoint(+d)).replace(/&amp;/g,'&');
+  const xesc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const attr = (tag,name) => { const m = tag.match(new RegExp('\\s'+name.replace(':','\\:')+'="([^"]*)"')); return m ? ent(m[1]) : null; };
+
+  function unzip(buf){
+    const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+    let eocd = -1;
+    for (let i = buf.length-22; i >= Math.max(0, buf.length-65557); i--) if (dv.getUint32(i,true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) throw new Error('Il file non sembra un .xlsx valido.');
+    const n = dv.getUint16(eocd+10,true); let off = dv.getUint32(eocd+16,true);
+    const files = {};
+    for (let k = 0; k < n; k++) {
+      if (dv.getUint32(off,true) !== 0x02014b50) throw new Error('Struttura del file .xlsx non riconosciuta.');
+      const method = dv.getUint16(off+10,true), csize = dv.getUint32(off+20,true);
+      const nlen = dv.getUint16(off+28,true), elen = dv.getUint16(off+30,true), clen = dv.getUint16(off+32,true);
+      const lho = dv.getUint32(off+42,true);
+      const name = td.decode(buf.subarray(off+46, off+46+nlen));
+      const start = lho + 30 + dv.getUint16(lho+26,true) + dv.getUint16(lho+28,true);
+      files[name] = { method, data: buf.subarray(start, start+csize) };
+      off += 46 + nlen + elen + clen;
+    }
+    return files;
+  }
+  async function inflate(e){
+    if (e.method === 0) return e.data;
+    if (e.method !== 8) throw new Error('Compressione non supportata nel file.');
+    const s = new Blob([e.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(s).arrayBuffer());
+  }
+  async function text(files, name){ const e = files[name]; return e ? td.decode(await inflate(e)) : null; }
+  const colIdx = ref => { const L = ref.match(/^[A-Z]+/)[0]; let n = 0; for (const ch of L) n = n*26 + ch.charCodeAt(0)-64; return n; };
+  const colName = n => { let s=''; while(n>0){ const m=(n-1)%26; s=String.fromCharCode(65+m)+s; n=Math.floor((n-1)/26);} return s; };
+
+  // Legge tutti i fogli: { nome: Map("r,c" -> valore) }
+  async function read(buf){
+    const files = unzip(buf);
+    const wb = await text(files,'xl/workbook.xml');
+    if (!wb) throw new Error('Nel file manca il foglio di lavoro.');
+    const rels = (await text(files,'xl/_rels/workbook.xml.rels')) || '';
+    const relMap = {};
+    for (const m of rels.matchAll(/<Relationship\b[^>]*>/g)) {
+      let t = attr(m[0],'Target'); if (!t) continue;
+      t = t.startsWith('/') ? t.slice(1) : 'xl/' + t.replace(/^\.\//,'');
+      relMap[attr(m[0],'Id')] = t;
+    }
+    const sstXml = await text(files,'xl/sharedStrings.xml');
+    const sst = [];
+    if (sstXml) for (const m of sstXml.matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)) {
+      let s = ''; for (const t of m[1].matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)) s += t[1];
+      sst.push(ent(s));
+    }
+    const out = {};
+    for (const m of wb.matchAll(/<sheet\b[^>]*>/g)) {
+      const name = attr(m[0],'name'), rid = attr(m[0],'r:id');
+      const path = relMap[rid]; const xml = path && await text(files, path);
+      if (!xml) continue;
+      const cells = new Map();
+      for (const c of xml.matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+        const tag = ' ' + c[1], inner = c[2] || '';
+        const r = attr(tag,'r'); if (!r) continue;
+        const t = attr(tag,'t');
+        const vm = inner.match(/<v>([\s\S]*?)<\/v>/);
+        let v = null;
+        if (t === 'inlineStr') { let s=''; for (const x of inner.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)) s += x[1]; v = ent(s); }
+        else if (!vm) v = null;
+        else if (t === 's') v = sst[+vm[1]] ?? null;
+        else if (t === 'str' || t === 'e') v = ent(vm[1]);
+        else if (t === 'b') v = vm[1] === '1';
+        else { const f = parseFloat(vm[1]); v = isNaN(f) ? ent(vm[1]) : f; }
+        const row = +r.match(/\d+/)[0], col = colIdx(r);
+        cells.set(row+','+col, v);
+      }
+      out[name] = cells;
+    }
+    return out;
+  }
+
+  // ---- scrittura (zip non compresso) ----
+  const crcT = (() => { const t = new Uint32Array(256); for (let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
+  const crc32 = b => { let c = 0xFFFFFFFF; for (let i=0;i<b.length;i++) c = crcT[(c^b[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; };
+  function zip(entries){
+    const te = new TextEncoder(); const parts = []; const central = []; let off = 0;
+    const d = new Date();
+    const dosT = (d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+    const dosD = ((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+    for (const [name, str] of entries) {
+      const nb = te.encode(name), data = te.encode(str), crc = crc32(data);
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0,0x04034b50,true); lh.setUint16(4,20,true); lh.setUint16(6,0x0800,true); lh.setUint16(8,0,true);
+      lh.setUint16(10,dosT,true); lh.setUint16(12,dosD,true); lh.setUint32(14,crc,true);
+      lh.setUint32(18,data.length,true); lh.setUint32(22,data.length,true); lh.setUint16(26,nb.length,true); lh.setUint16(28,0,true);
+      parts.push(new Uint8Array(lh.buffer), nb, data);
+      const ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0,0x02014b50,true); ch.setUint16(4,20,true); ch.setUint16(6,20,true); ch.setUint16(8,0x0800,true); ch.setUint16(10,0,true);
+      ch.setUint16(12,dosT,true); ch.setUint16(14,dosD,true); ch.setUint32(16,crc,true);
+      ch.setUint32(20,data.length,true); ch.setUint32(24,data.length,true); ch.setUint16(28,nb.length,true);
+      ch.setUint32(42,off,true);
+      central.push(new Uint8Array(ch.buffer), nb);
+      off += 30 + nb.length + data.length;
+    }
+    const csize = central.reduce((s,p)=>s+p.length,0);
+    const e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0,0x06054b50,true); e.setUint16(8,entries.length,true); e.setUint16(10,entries.length,true);
+    e.setUint32(12,csize,true); e.setUint32(16,off,true);
+    const all = [...parts, ...central, new Uint8Array(e.buffer)];
+    const out = new Uint8Array(all.reduce((s,p)=>s+p.length,0)); let p = 0;
+    for (const a of all) { out.set(a,p); p += a.length; }
+    return out;
+  }
+  // sheets: [{name, rows:[[cell,...]], cols:[widths], freeze:bool}] cell = {v, s, f}
+  function write(sheets){
+    const NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
+    const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+    const sheetXml = sh => {
+      let x = head + `<worksheet ${NS}>`;
+      x += '<sheetViews><sheetView workbookViewId="0"' + (sh.freeze ? '><pane xSplit="1" ySplit="1" topLeftCell="B2" activePane="bottomRight" state="frozen"/></sheetView>' : '/>') + '</sheetViews>';
+      if (sh.cols) x += '<cols>' + sh.cols.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('') + '</cols>';
+      x += '<sheetData>';
+      sh.rows.forEach((row,ri) => {
+        x += `<row r="${ri+1}">`;
+        row.forEach((c,ci) => {
+          if (c == null || (c.v == null && !c.f)) return;
+          const ref = colName(ci+1) + (ri+1), s = c.s ? ` s="${c.s}"` : '';
+          if (c.f) x += `<c r="${ref}"${s}><f>${xesc(c.f)}</f>${c.v!=null?`<v>${c.v}</v>`:''}</c>`;
+          else if (typeof c.v === 'number') x += `<c r="${ref}"${s}><v>${c.v}</v></c>`;
+          else x += `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${xesc(c.v)}</t></is></c>`;
+        });
+        x += '</row>';
+      });
+      return x + '</sheetData></worksheet>';
+    };
+    const styles = head + `<styleSheet ${NS}><fonts count="2"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font></fonts>`
+      + '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCEBD5"/><bgColor indexed="64"/></patternFill></fill></fills>'
+      + '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
+      + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+      + '<cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+      + '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
+      + '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center"/></xf>'
+      + '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center"/></xf></cellXfs>'
+      + '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    const entries = [
+      ['[Content_Types].xml', head + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+        + sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + '</Types>'],
+      ['_rels/.rels', head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ['xl/workbook.xml', head + `<workbook ${NS} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>`
+        + sheets.map((s,i)=>`<sheet name="${xesc(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('') + '</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>'],
+      ['xl/_rels/workbook.xml.rels', head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        + sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')
+        + `<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+      ['xl/styles.xml', styles],
+      ...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`, sheetXml(s)])
+    ];
+    return zip(entries);
+  }
+  return { read, write, colName };
+})();
+
+// ---- Interpretazione del formato del file punteggi ----
+function pad2(n){ return String(n).padStart(2,'0'); }
+function serialToISO(v){ const d = new Date(Math.round((v - 25569) * 86400000)); return d.getUTCFullYear()+'-'+pad2(d.getUTCMonth()+1)+'-'+pad2(d.getUTCDate()); }
+function parseHeader(v){
+  if (v == null || v === '') return null;
+  if (typeof v === 'number') return v > 20000 ? { date: serialToISO(v), giro: null } : null;
+  const s = String(v).trim();
+  const m = s.match(/(\d{1,4})[\/\-.](\d{1,2})[\/\-.](\d{1,4})/);
+  if (!m) return null;
+  let y, mo, d;
+  if (m[1].length === 4) { y=+m[1]; mo=+m[2]; d=+m[3]; } else { d=+m[1]; mo=+m[2]; y=+m[3]; if (y < 100) y += 2000; }
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  const rest = s.slice(m.index + m[0].length);
+  const g = rest.match(/giro\s*(\d+)/i) || rest.match(/\bg\s*(\d+)/i) || rest.match(/(\d+)/);
+  return { date: y+'-'+pad2(mo)+'-'+pad2(d), giro: g ? +g[1] : null };
+}
+function sheetsToData(sheets){
+  const names = Object.keys(sheets);
+  const pName = names.find(n => /punteggi/i.test(n)) || names.find(n => !/campo/i.test(n)) || names[0];
+  const cells = sheets[pName];
+  if (!cells) throw new Error('Non trovo il foglio dei punteggi.');
+  const get = (r,c) => cells.get(r+','+c);
+  let maxR = 0, maxC = 0;
+  for (const k of cells.keys()) { const [r,c] = k.split(',').map(Number); maxR = Math.max(maxR,r); maxC = Math.max(maxC,c); }
+  let hr = 1;
+  for (let r = 1; r <= Math.min(maxR,10); r++) if (/buca/i.test(String(get(r,1) ?? ''))) { hr = r; break; }
+  const holeRow = {};
+  for (let r = hr+1; r <= maxR; r++) { const h = get(r,1); const n = typeof h === 'number' ? h : parseInt(h,10); if (n >= 1 && n <= 9 && /^\s*\d+\s*$/.test(String(h))) holeRow[n] = r; }
+  if (Object.keys(holeRow).length < 9) throw new Error('Nel foglio "'+pName+'" non trovo le righe delle buche 1-9 nella colonna A.');
+  const rounds = [];
+  for (let c = 2; c <= maxC; c++) {
+    const h = parseHeader(get(hr,c));
+    if (!h) continue;
+    const s = [];
+    for (let i = 1; i <= 9; i++) { const v = get(holeRow[i], c); s.push(typeof v === 'number' && v > 0 ? Math.round(v) : (typeof v === 'string' && /^\s*\d+\s*$/.test(v) ? +v : null)); }
+    if (s.every(x => x == null)) continue;
+    rounds.push({ date: h.date, giro: h.giro, s });
+  }
+  // giri senza numero: numerazione progressiva nel giorno
+  const byDay = {};
+  rounds.forEach(r => { if (r.giro == null) { byDay[r.date] = (byDay[r.date] || 0); } });
+  rounds.forEach(r => { if (r.giro == null) { const used = rounds.filter(x => x.date === r.date && x.giro != null).map(x => x.giro); let g = 1; while (used.includes(g)) g++; r.giro = g; } });
+  let holes = null;
+  const cName = names.find(n => /campo/i.test(n));
+  if (cName) {
+    const cc = sheets[cName]; holes = [];
+    for (let i = 1; i <= 9; i++) {
+      let row = null;
+      for (let r = 1; r <= 30; r++) if (+cc.get(r+',1') === i) { row = r; break; }
+      const d = row ? +cc.get(row+',2') : NaN, p = row ? +cc.get(row+',3') : NaN;
+      holes.push({ d: d > 0 ? d : null, p: p > 0 ? p : null });
+    }
+    if (holes.some(h => !h.p)) holes = null;
+  }
+  return { rounds, holes, sheetName: pName };
+}
+function dataToSheets(rounds, holes){
+  const R = [...rounds].sort((a,b) => a.date.localeCompare(b.date) || a.giro - b.giro);
+  const hdr = r => { const [y,m,d] = r.date.split('-'); return `${d}/${m}/${y.slice(2)} Giro ${r.giro}`; };
+  const rows = [];
+  rows.push([{v:'Buca', s:2}, ...R.map(r => ({v:hdr(r), s:2}))]);
+  for (let i = 0; i < 9; i++) rows.push([{v:i+1, s:1}, ...R.map(r => r.s[i] == null ? null : {v:r.s[i], s:3})]);
+  rows.push([{v:'Totale (calcolato)', s:1}, ...R.map((r,ci) => { const L = XLSX_LITE.colName(ci+2); return { f:`SUM(${L}2:${L}10)`, v:r.s.reduce((a,b)=>a+(b||0),0), s:2 }; })]);
+  const campo = [[{v:'Buca',s:2},{v:'Distanza (m)',s:2},{v:'Par',s:2}]];
+  holes.forEach((h,i) => campo.push([{v:i+1,s:1},{v:h.d,s:3},{v:h.p,s:3}]));
+  campo.push([{v:'Totale',s:1},{f:'SUM(B2:B10)',v:holes.reduce((a,h)=>a+(h.d||0),0),s:2},{f:'SUM(C2:C10)',v:holes.reduce((a,h)=>a+h.p,0),s:2}]);
+  return XLSX_LITE.write([
+    { name:'Punteggi', rows, cols:[20, ...R.map(()=>16)], freeze:true },
+    { name:'Campo', rows:campo, cols:[10,14,8] }
+  ]);
+}
+/*XLSX-END*/
+
+const KEY = 'mp-golf-v1';
+const FILE_NAME = 'Marco Polo golf 9 buche_punteggi.xlsx';
+const MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const DEFAULT_HOLES = [ {d:83,p:4},{d:110,p:4},{d:70,p:3},{d:50,p:3},{d:75,p:3},{d:67,p:3},{d:80,p:4},{d:77,p:3},{d:61,p:3} ];
+const SNAPSHOT = [
+  {date:'2026-11-14',giro:1,s:[5,4,8,5,4,4,3,7,5]},
+  {date:'2026-11-14',giro:2,s:[6,5,7,4,5,5,8,5,6]},
+  {date:'2026-11-15',giro:1,s:[6,8,5,7,4,5,5,6,2]},
+  {date:'2026-12-07',giro:1,s:[7,4,4,4,4,4,5,4,3]},
+  {date:'2026-12-07',giro:2,s:[5,4,4,3,3,5,4,5,5]}
+];
+
+// ---------- stato ----------
+function fresh(){ return { rounds: SNAPSHOT.map(r => ({...r, s:[...r.s]})), holes: DEFAULT_HOLES.map(h => ({...h})), current:null, changes:0 }; }
+function load(){ try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.rounds) && Array.isArray(s.holes)) return s; } catch(e) {} return fresh(); }
+let st = load();
+function persist(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e) { toast('Memoria del telefono piena: salva su Excel per non perdere i dati.'); } }
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+
+// ---------- utilità ----------
+const $ = s => document.querySelector(s);
+
+const sum = a => a.reduce((x,y) => x + (y || 0), 0);
+const mean = a => a.length ? sum(a)/a.length : null;
+const fmt = (x,d=1) => x == null || isNaN(x) ? '–' : x.toLocaleString('it-IT',{maximumFractionDigits:d});
+const sgn = (x,d=0) => { if (x == null || isNaN(x)) return '–'; const r = Math.round(x*10**d)/10**d; return r === 0 ? 'par' : (r > 0 ? '+' : '−') + fmt(Math.abs(r),d); };
+const today = () => { const d = new Date(); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); };
+const dLong = iso => { const [y,m,d] = iso.split('-'); return `${d}/${m}/${y}`; };
+const dShort = iso => { const [y,m,d] = iso.split('-'); return `${d}/${m}`; };
+const key = r => r.date + '#' + r.giro;
+const par = () => st.holes.map(h => h.p);
+const parTot = () => sum(par());
+const complete = r => r.s.every(v => v != null);
+const total = r => sum(r.s);
+const sorted = () => [...st.rounds].sort((a,b) => a.date.localeCompare(b.date) || a.giro - b.giro);
+const nextGiro = (date, except) => { const g = st.rounds.filter(r => r.date === date && key(r) !== except).map(r => r.giro); return g.length ? Math.max(...g) + 1 : 1; };
+function cat(d){ return d <= -2 ? 'e' : d === -1 ? 'b' : d === 0 ? 'p' : d === 1 ? 'bo' : d === 2 ? 'db' : 'tb'; }
+function name(d){ return d <= -3 ? 'albatross' : d === -2 ? 'eagle' : d === -1 ? 'birdie' : d === 0 ? 'par' : d === 1 ? 'bogey' : d === 2 ? 'doppio bogey' : d === 3 ? 'triplo bogey' : `+${d} sul par`; }
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 3400); }
+function show(v){ document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-'+v)); window.scrollTo(0,0); ({home:renderHome, play:renderPlay, review:renderReview, course:renderCourse})[v]?.(); }
+
+// ---------- HOME ----------
+function renderHome(){
+  const R = sorted(), C = R.filter(complete), P = parTot();
+  const last = C[C.length-1], best = C.length ? Math.min(...C.map(total)) : null, recent = C.slice(-5);
+  $('#sLast').textContent = last ? total(last) : '–';
+  $('#sBest').textContent = best ?? '–';
+  $('#sAvg').textContent = recent.length ? fmt(mean(recent.map(total))) : '–';
+  $('#sAvgL').textContent = recent.length >= 5 ? 'media ultimi 5' : 'media';
+  // grafico
+  if (C.length > 1) {
+    const ys = C.map(total).slice(-12), W = 340, H = 46, lo = Math.min(P, ...ys) - 1, hi = Math.max(P, ...ys) + 1;
+    const x = i => 6 + i*(W-12)/(ys.length-1), y = v => 4 + (hi-v)/(hi-lo)*(H-8);
+    $('#spark').innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Andamento degli ultimi giri"><line x1="0" x2="${W}" y1="${y(P)}" y2="${y(P)}" stroke="#C9A93A" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/><polyline points="${ys.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="#9CC9A5" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+  } else $('#spark').innerHTML = '';
+  const b = $('#bStart');
+  if (st.current) { const filled = st.current.s.filter(v => v != null).length;
+    b.innerHTML = `Riprendi il giro<small>${dShort(st.current.date)}, giro ${st.current.giro}: ${filled} buche su 9 inserite</small>`; }
+  else b.innerHTML = `Inizia un nuovo giro<small>Oggi, ${dShort(today())}, giro ${nextGiro(today())}</small>`;
+  $('#pending').hidden = !st.changes;
+  $('#pendingT').textContent = st.changes === 1 ? 'Una modifica non è ancora nel file Excel.' : `${st.changes} modifiche non sono ancora nel file Excel.`;
+  const bestKey = C.length ? key(C.reduce((a,r) => total(r) < total(a) ? r : a)) : null;
+  $('#rounds').innerHTML = R.length ? R.slice().reverse().map(r => `<button class="row" data-k="${key(r)}"><span class="t">${dLong(r.date)}${key(r) === bestKey && C.length > 1 ? '<span class="best-tag">record</span>' : ''}<small>Giro ${r.giro}${complete(r) ? '' : ', incompleto'}</small></span><span class="n">${total(r)}</span><span class="v">${complete(r) ? sgn(total(r)-P) : ''}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')
+    : '<p style="padding:16px;margin:0;color:var(--muted)">Nessun giro ancora. Inizia il primo qui sopra.</p>';
+}
+
+// ---------- GIOCO ----------
+function startRound(){
+  if (!st.current) { const d = today(); st.current = { date:d, giro:nextGiro(d), s:Array(9).fill(null), hole:0, edit:null }; persist(); }
+  show('play');
+}
+function renderPlay(){
+  const c = st.current; if (!c) return show('home');
+  const i = c.hole, h = st.holes[i], v = c.s[i];
+  $('#pDate').value = c.date;
+  $('#pGiro').innerHTML = Array.from({length:8}, (_,k) => `<option value="${k+1}">Giro ${k+1}</option>`).join('');
+  $('#pGiro').value = c.giro;
+  $('#pHole').textContent = i + 1;
+  $('#pDist').textContent = (h.d ?? '–') + ' m';
+  $('#pPar').textContent = 'par ' + h.p;
+  const sc = $('#pScore'); sc.textContent = v ?? '–'; sc.classList.toggle('empty', v == null);
+  const l = $('#pLbl');
+  if (v == null) { l.className = 'lbl muted'; l.textContent = 'Tocca il numero di colpi'; }
+  else { const d = v - h.p; l.className = 'lbl l-' + (d < 0 ? 'b' : cat(d)); l.textContent = name(d); }
+  const from = Math.max(1, h.p - 1);
+  $('#pQuick').innerHTML = Array.from({length:6}, (_,k) => from + k).map(n => `<button data-q="${n}" class="${n === h.p ? 'par' : ''}" aria-pressed="${n === v}">${n}</button>`).join('');
+  $('#pDots').innerHTML = c.s.map((s,k) => `<button data-h="${k}" class="${k === i ? 'cur' : ''}" aria-label="Buca ${k+1}${s ? ', ' + s + ' colpi' : ''}"><span class="h">${k+1}</span><span class="sv ${s == null ? 'e' : ''}">${s ?? '·'}</span></button>`).join('');
+  const filled = c.s.map((s,k) => s == null ? null : k).filter(k => k != null);
+  const t = sum(c.s), tp = sum(filled.map(k => st.holes[k].p));
+  $('#pRun').innerHTML = filled.length ? `Totale <b>${t}</b> colpi, ${sgn(t - tp)} dopo ${filled.length} ${filled.length === 1 ? 'buca' : 'buche'}` : 'Nessuna buca ancora inserita';
+  $('#pPrev').disabled = i === 0;
+  const nx = $('#pNext'); nx.textContent = i === 8 ? 'Rivedi il giro' : 'Avanti'; nx.classList.toggle('fin', i === 8);
+}
+function setScore(v){ const c = st.current; c.s[c.hole] = v; persist(); renderPlay(); }
+function go(delta){
+  const c = st.current;
+  if (c.hole + delta > 8) { show('review'); return; }
+  c.hole = Math.max(0, Math.min(8, c.hole + delta)); persist(); renderPlay();
+}
+let autoT = null;
+$('#pQuick').addEventListener('click', e => {
+  const b = e.target.closest('[data-q]'); if (!b) return;
+  setScore(+b.dataset.q);
+  clearTimeout(autoT); autoT = setTimeout(() => go(1), 380);
+});
+$('#pMinus').onclick = () => { clearTimeout(autoT); const c = st.current, v = c.s[c.hole]; setScore(v == null ? st.holes[c.hole].p : Math.max(1, v - 1)); };
+$('#pPlus').onclick = () => { clearTimeout(autoT); const c = st.current, v = c.s[c.hole]; setScore(v == null ? st.holes[c.hole].p : Math.min(15, v + 1)); };
+$('#pDots').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (!b) return; clearTimeout(autoT); st.current.hole = +b.dataset.h; persist(); renderPlay(); });
+$('#pPrev').onclick = () => { clearTimeout(autoT); go(-1); };
+$('#pNext').onclick = () => { clearTimeout(autoT); go(1); };
+$('#pDate').onchange = e => { const c = st.current; if (!e.target.value) return renderPlay(); c.date = e.target.value; if (!c.edit) c.giro = nextGiro(c.date); persist(); renderPlay(); };
+$('#pGiro').onchange = e => { st.current.giro = +e.target.value; persist(); };
+$('#pExit').onclick = () => {
+  const c = st.current, filled = c.s.some(v => v != null);
+  if (!filled || c.edit) { if (c.edit && filled && !confirm('Uscire senza salvare le modifiche a questo giro?')) return; st.current = null; persist(); show('home'); return; }
+  show('home'); toast('Giro in pausa: lo riprendi dalla schermata iniziale.');
+};
+// scorrimento laterale tra le buche
+(() => { let x0 = null, y0 = null; const el = $('#playBody');
+  el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
+  el.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) { clearTimeout(autoT); if (dx < 0) { if (st.current.hole < 8) go(1); } else go(-1); } }, {passive:true});
+})();
+
+// ---------- schede punteggio ----------
+function cardHTML(s){
+  const p = par();
+  return st.holes.map((_,i) => `<div class="hh">${i+1}</div>`).join('')
+    + p.map(x => `<div class="pp">par ${x}</div>`).join('')
+    + s.map((v,i) => `<div class="ss"><span class="mk ${v == null ? 'x' : cat(v - p[i]) === 'p' ? '' : cat(v - p[i])}">${v ?? '–'}</span></div>`).join('');
+}
+function compareHTML(r, exceptKey){
+  const others = sorted().filter(x => complete(x) && key(x) !== exceptKey);
+  if (!complete(r) || !others.length) return '';
+  const t = total(r), avg = mean(others.map(total)), best = Math.min(...others.map(total));
+  const prev = others.filter(x => key(x) < key(r)).pop();
+  const line = (lbl, ref) => { const d = t - ref; return `<p><span>${lbl}</span><b class="${d < 0 ? 'good' : d > 0 ? 'bad' : ''}">${d === 0 ? 'uguale' : (d > 0 ? '+' : '−') + fmt(Math.abs(d))}</b></p>`; };
+  const p = par();
+  const pob = r.s.filter((v,i) => v <= p[i]).length;
+  return line(`Rispetto alla media (${fmt(avg)})`, avg)
+    + line(`Rispetto al miglior giro (${best})`, best)
+    + (prev ? line(`Rispetto al giro precedente (${total(prev)})`, total(prev)) : '')
+    + `<p><span>Buche al par o meglio</span><b>${pob} su 9</b></p>`;
+}
+
+// ---------- RIEPILOGO ----------
+function renderReview(){
+  const c = st.current; if (!c) return show('home');
+  const P = parTot(), t = total(c);
+  $('#rTitle').textContent = `${dShort(c.date)}, giro ${c.giro}`;
+  $('#rCard').innerHTML = cardHTML(c.s);
+  $('#rTot').textContent = t;
+  const miss = c.s.map((v,i) => v == null ? i+1 : null).filter(Boolean);
+  $('#rVs').textContent = miss.length ? 'parziale' : sgn(t - P) + ' sul par';
+  const others = st.rounds.filter(r => complete(r) && key(r) !== c.edit);
+  const best = others.length ? Math.min(...others.map(total)) : null;
+  $('#rVerdict').textContent = !miss.length && best != null && t < best ? 'Nuovo record personale!' : '';
+  $('#rVerdict').className = 'verdict good';
+  const w = $('#rWarn'); w.hidden = !miss.length;
+  w.textContent = miss.length ? `Mancano i colpi ${miss.length === 1 ? 'della buca' : 'delle buche'} ${miss.join(', ')}. Tocca "Correggi" per inserirli, oppure salva il giro come incompleto.` : '';
+  $('#rCmp').innerHTML = compareHTML(c, c.edit);
+  $('#rCmp').hidden = !$('#rCmp').innerHTML;
+  $('#rSave').textContent = c.edit ? 'Salva le modifiche' : 'Salva giro';
+}
+$('#rBack').onclick = () => { const c = st.current, m = c.s.findIndex(v => v == null); c.hole = m >= 0 ? m : 8; persist(); show('play'); };
+$('#rSave').onclick = () => {
+  const c = st.current;
+  if (c.s.every(v => v == null)) { toast('Inserisci almeno una buca prima di salvare.'); return; }
+  const clash = st.rounds.find(r => r.date === c.date && r.giro === c.giro && key(r) !== c.edit);
+  if (clash) { alert(`Esiste già il giro ${c.giro} del ${dLong(c.date)}. Torna indietro con "Correggi" e cambia il numero del giro in alto.`); return; }
+  if (c.s.some(v => v == null) && !confirm('Il giro è incompleto. Salvarlo così?')) return;
+  const rec = { date:c.date, giro:c.giro, s:[...c.s] };
+  if (c.edit) { const i = st.rounds.findIndex(r => key(r) === c.edit); if (i >= 0) st.rounds[i] = rec; else st.rounds.push(rec); }
+  else st.rounds.push(rec);
+  const wasEdit = !!c.edit;
+  st.current = null; st.changes++; persist();
+  show('home'); toast(wasEdit ? 'Modifiche salvate.' : `Giro salvato: ${total(rec)} colpi.`);
+};
+
+// ---------- DETTAGLIO ----------
+let detailKey = null;
+$('#rounds').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; detailKey = b.dataset.k; renderDetail(); show('detail'); });
+function renderDetail(){
+  const r = st.rounds.find(x => key(x) === detailKey); if (!r) return show('home');
+  $('#dTitle').textContent = `${dShort(r.date)}, giro ${r.giro}`;
+  $('#dCard').innerHTML = cardHTML(r.s);
+  $('#dTot').textContent = total(r);
+  $('#dVs').textContent = complete(r) ? sgn(total(r) - parTot()) + ' sul par' : 'incompleto';
+  $('#dCmp').innerHTML = compareHTML(r, key(r)); $('#dCmp').hidden = !$('#dCmp').innerHTML;
+}
+$('#dBack').onclick = () => show('home');
+$('#dEdit').onclick = () => {
+  const r = st.rounds.find(x => key(x) === detailKey); if (!r) return;
+  if (st.current && st.current.s.some(v => v != null) && !confirm('Hai un giro in corso non salvato. Sostituirlo con la modifica di questo giro?')) return;
+  st.current = { date:r.date, giro:r.giro, s:[...r.s], hole:0, edit:key(r) }; persist(); show('play');
+};
+$('#dDel').onclick = () => {
+  const r = st.rounds.find(x => key(x) === detailKey); if (!r) return;
+  if (!confirm(`Eliminare il giro ${r.giro} del ${dLong(r.date)} (${total(r)} colpi)?`)) return;
+  st.rounds = st.rounds.filter(x => x !== r); st.changes++; persist(); show('home'); toast('Giro eliminato.');
+};
+
+// ---------- CAMPO ----------
+function renderCourse(){
+  $('#cList').innerHTML = st.holes.map((h,i) => `<div class="hrow"><span class="hn">${i+1}</span><label>metri<input type="number" inputmode="numeric" min="20" max="250" value="${h.d ?? ''}" data-d="${i}"></label>
+    <div class="mini"><button data-pm="${i}" data-v="-1" aria-label="Par buca ${i+1} meno uno">−</button><b>${h.p}</b><button data-pm="${i}" data-v="1" aria-label="Par buca ${i+1} più uno">+</button></div></div>`).join('')
+    + `<div class="parsum"><span>${sum(st.holes.map(h => h.d))} m</span><span>par ${parTot()}</span></div>`;
+}
+$('#cList').addEventListener('click', e => { const b = e.target.closest('[data-pm]'); if (!b) return; const h = st.holes[+b.dataset.pm]; h.p = Math.max(2, Math.min(5, h.p + +b.dataset.v)); st.changes++; persist(); renderCourse(); });
+$('#cList').addEventListener('change', e => { const t = e.target; if (t.dataset.d == null) return; const v = parseInt(t.value,10); if (v > 0) { st.holes[+t.dataset.d].d = v; st.changes++; persist(); } renderCourse(); });
+$('#cBack').onclick = () => show('home');
+
+// ---------- EXCEL ----------
+function download(file){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = FILE_NAME; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  st.changes = 0; persist(); renderHome(); toast('File Excel scaricato.');
+}
+function exportXlsx(){
+  const bytes = dataToSheets(st.rounds, st.holes);
+  const file = new File([bytes], FILE_NAME, { type: MIME });
+  if (navigator.canShare && navigator.canShare({ files:[file] })) {
+    navigator.share({ files:[file] }).then(() => { st.changes = 0; persist(); renderHome(); toast('File Excel pronto.'); })
+      .catch(e => { if (e.name !== 'AbortError') download(file); });
+  } else download(file);
+}
+$('#bExport').onclick = exportXlsx; $('#bExport2').onclick = exportXlsx;
+$('#bImport').onclick = () => $('#fileIn').click();
+$('#fileIn').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const d = sheetsToData(await XLSX_LITE.read(new Uint8Array(await f.arrayBuffer())));
+    const inFile = new Set(d.rounds.map(key));
+    const onlyApp = st.rounds.filter(r => !inFile.has(key(r)));
+    let rounds = d.rounds;
+    if (onlyApp.length) {
+      const list = onlyApp.map(r => `${dShort(r.date)} giro ${r.giro}`).join(', ');
+      if (confirm(`Nel file mancano ${onlyApp.length === 1 ? 'un giro presente' : onlyApp.length + ' giri presenti'} nell'app (${list}). Tenerli?\n\nOK: li tengo e li unisco al file.\nAnnulla: uso solo i giri del file.`)) rounds = rounds.concat(onlyApp);
+    }
+    st.rounds = rounds; if (d.holes) st.holes = d.holes;
+    st.changes = rounds.length > d.rounds.length ? 1 : 0; persist(); renderHome();
+    toast(`Caricati ${d.rounds.length} giri da "${f.name}".`);
+  } catch(err) { alert('Non riesco a leggere il file: ' + err.message); }
+};
+
+// ---------- avvio ----------
+$('#bStart').onclick = startRound;
+$('#bCourse').onclick = () => show('course');
+show(st.current && st.current.s.some(v => v != null) ? 'play' : 'home');
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
